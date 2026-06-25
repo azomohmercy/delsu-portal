@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFD700">
+  <meta name="description" content="Delta State University Abraka — Student Profile Management System">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DELSU Portal">
+
+  <title>DELSU Student Portal</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────── -->
+  <header class="app-header">
+    <img
+      class="header-logo"
+      src="https://upload.wikimedia.org/wikipedia/en/d/d5/Delta_State_University_Abraka_logo.png"
+      alt="DELSU Logo"
+      onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+    >
+    <div class="header-logo-fallback" id="logo-fallback" style="display:none">DSU</div>
+    <div class="header-titles">
+      <h1>DELSU Student Portal</h1>
+      <p>Delta State University, Abraka</p>
+    </div>
+    <div class="header-actions">
+      <button id="install-btn" aria-label="Install app">⬇️ Install</button>
+      <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+    </div>
+  </header>
+
+  <!-- ── Toast Container ──────────────────────────────────── -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ── Main Content ─────────────────────────────────────── -->
+  <main class="app-content">
+
+    <!-- ── Dashboard Tab ──────────────────────────────────── -->
+    <section id="tab-dashboard" class="tab-section">
+      <div class="dashboard-greeting">
+        <h2>Welcome Back 👋</h2>
+        <p>DELSU Student Records System</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-icon">🎓</span>
+          <div>
+            <div class="stat-number" id="stat-total">0</div>
+            <div class="stat-label">Total Students</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">✅</span>
+          <div>
+            <div class="stat-number" id="stat-active">0</div>
+            <div class="stat-label">Active</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🏆</span>
+          <div>
+            <div class="stat-number" id="stat-graduated">0</div>
+            <div class="stat-label">Graduated</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">⚠️</span>
+          <div>
+            <div class="stat-number" id="stat-suspended">0</div>
+            <div class="stat-label">Suspended</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title">📊 Faculty Breakdown</h3>
+      <div class="faculty-card">
+        <div id="faculty-breakdown"></div>
+      </div>
+    </section>
+
+    <!-- ── Students Tab ────────────────────────────────────── -->
+    <section id="tab-students" class="tab-section">
+      <div class="dashboard-greeting">
+        <h2>All Students</h2>
+        <p>Manage student profiles</p>
+      </div>
+      <div id="students-grid"></div>
+      <div id="empty-state">
+        <div class="empty-icon">🎓</div>
+        <div class="empty-title">No students found</div>
+        <div class="empty-sub">Register a new student to get started.</div>
+        <button class="btn-primary-sm" onclick="App.navigate('add')">+ Add Student</button>
+      </div>
+    </section>
+
+    <!-- ── Add New Tab ─────────────────────────────────────── -->
+    <section id="tab-add" class="tab-section">
+      <div class="form-header">
+        <h2 id="form-title">Register New Student</h2>
+        <p id="form-student-id-display" class="student-id-display"></p>
+      </div>
+
+      <div class="form-card">
+        <form id="student-form" novalidate>
+
+          <div class="form-section-label">📸 Profile Photo</div>
+          <div class="photo-upload-area">
+            <label class="photo-upload-label" for="f-photo">
+              <span class="upload-icon">📷</span>
+              <span class="upload-text">Tap to upload photo (max 2MB)</span>
+            </label>
+            <input type="file" id="f-photo" accept="image/*" capture="user">
+            <img id="photo-preview" alt="Profile preview">
+          </div>
+
+          <div class="form-section-label">👤 Personal Information</div>
+          <div class="form-group">
+            <label for="f-fullName">Full Name *</label>
+            <input type="text" id="f-fullName" placeholder="e.g. Chioma Okafor" required autocomplete="name">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-gender">Gender *</label>
+              <select id="f-gender" required>
+                <option value="">Select</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f-dob">Date of Birth</label>
+              <input type="date" id="f-dob">
+            </div>
+          </div>
+
+          <div class="form-section-label">🏛 Academic Information</div>
+          <div class="form-group">
+            <label for="f-faculty">Faculty *</label>
+            <select id="f-faculty" required>
+              <option value="">Select Faculty</option>
+              <option>Sciences</option>
+              <option>Arts</option>
+              <option>Law</option>
+              <option>Social Sciences</option>
+              <option>Education</option>
+              <option>Engineering</option>
+              <option>Agriculture</option>
+              <option>Clinical Sciences</option>
+              <option>Basic Medical Sciences</option>
+              <option>Management Sciences</option>
+              <option>Pharmacy</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-department">Department *</label>
+            <input type="text" id="f-department" placeholder="e.g. Computer Science" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-level">Level *</label>
+              <select id="f-level" required>
+                <option value="">Level</option>
+                <option>100</option>
+                <option>200</option>
+                <option>300</option>
+                <option>400</option>
+                <option>500</option>
+                <option>600</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f-status">Status</label>
+              <select id="f-status">
+                <option>Active</option>
+                <option>Suspended</option>
+                <option>Graduated</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-gpa">GPA (0–5)</label>
+              <input type="number" id="f-gpa" min="0" max="5" step="0.01" placeholder="4.50">
+            </div>
+            <div class="form-group">
+              <label for="f-enrollmentDate">Enrollment Date</label>
+              <input type="date" id="f-enrollmentDate">
+            </div>
+          </div>
+
+          <div class="form-section-label">📬 Contact Details</div>
+          <div class="form-group">
+            <label for="f-email">Email Address *</label>
+            <input type="email" id="f-email" placeholder="student@delsu.edu.ng" required autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="f-phone">Phone Number</label>
+            <input type="tel" id="f-phone" placeholder="080XXXXXXXX" autocomplete="tel">
+          </div>
+          <div class="form-group">
+            <label for="f-address">Hostel / Home Address</label>
+            <textarea id="f-address" placeholder="e.g. Block A, Student Hostel, Abraka" rows="3"></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit" id="form-submit-btn">💾 Save Student</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── Search Tab ──────────────────────────────────────── -->
+    <section id="tab-search" class="tab-section">
+      <div class="search-header">
+        <h2>Search Students</h2>
+        <p>Find by name, ID, or filters</p>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="search-input" placeholder="Search by name or student ID…" autocomplete="off">
+      </div>
+
+      <div class="filter-row">
+        <select id="filter-faculty">
+          <option value="">Faculty</option>
+          <option>Sciences</option>
+          <option>Arts</option>
+          <option>Law</option>
+          <option>Social Sciences</option>
+          <option>Education</option>
+          <option>Engineering</option>
+          <option>Agriculture</option>
+          <option>Clinical Sciences</option>
+          <option>Basic Medical Sciences</option>
+          <option>Management Sciences</option>
+          <option>Pharmacy</option>
+        </select>
+        <select id="filter-level">
+          <option value="">Level</option>
+          <option>100</option>
+          <option>200</option>
+          <option>300</option>
+          <option>400</option>
+          <option>500</option>
+          <option>600</option>
+        </select>
+        <select id="filter-status">
+          <option value="">Status</option>
+          <option>Active</option>
+          <option>Suspended</option>
+          <option>Graduated</option>
+        </select>
+      </div>
+
+      <button id="clear-filters">✕ Clear Filters</button>
+
+      <div id="students-grid"></div>
+      <div id="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">No results found</div>
+        <div class="empty-sub">Try adjusting your search or filters.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Bottom Navigation ─────────────────────────────────── -->
+  <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+    <button class="nav-item active" data-tab="dashboard" aria-label="Dashboard">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Dashboard</span>
+    </button>
+    <button class="nav-item" data-tab="students" aria-label="Students list">
+      <span class="nav-icon">👥</span>
+      <span class="nav-label">Students</span>
+    </button>
+    <button class="nav-item" data-tab="add" aria-label="Add new student">
+      <span class="nav-icon">➕</span>
+      <span class="nav-label">Add New</span>
+    </button>
+    <button class="nav-item" data-tab="search" aria-label="Search students">
+      <span class="nav-icon">🔍</span>
+      <span class="nav-label">Search</span>
+    </button>
+  </nav>
+
+  <!-- ── View Profile Modal ─────────────────────────────────── -->
+  <div class="modal" id="view-modal" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
+    <div class="modal-overlay"></div>
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h3 id="view-modal-title">Student Profile</h3>
+        <button class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="view-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ── Edit Modal ─────────────────────────────────────────── -->
+  <div class="modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-overlay"></div>
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h3 id="edit-modal-title">Edit Student Profile</h3>
+        <button class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+                <form id="edit-form" novalidate>
+
+          <div class="form-section-label">📸 Profile Photo</div>
+          <div class="photo-upload-area">
+            <label class="photo-upload-label" for="ef-photo">
+              <span class="upload-icon">📷</span>
+              <span class="upload-text">Tap to change photo</span>
+            </label>
+            <input type="file" id="ef-photo" accept="image/*" capture="user">
+            <img id="ef-photo-preview" alt="Profile preview">
+          </div>
+
+          <div class="form-section-label">👤 Personal Information</div>
+          <div class="form-group">
+            <label for="ef-fullName">Full Name *</label>
+            <input type="text" id="ef-fullName" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ef-gender">Gender *</label>
+              <select id="ef-gender">
+                <option value="">Select</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ef-dob">Date of Birth</label>
+              <input type="date" id="ef-dob">
+            </div>
+          </div>
+
+          <div class="form-section-label">🏛 Academic Information</div>
+          <div class="form-group">
+            <label for="ef-faculty">Faculty *</label>
+            <select id="ef-faculty">
+              <option value="">Select Faculty</option>
+              <option>Sciences</option>
+              <option>Arts</option>
+              <option>Law</option>
+              <option>Social Sciences</option>
+              <option>Education</option>
+              <option>Engineering</option>
+              <option>Agriculture</option>
+              <option>Clinical Sciences</option>
+              <option>Basic Medical Sciences</option>
+              <option>Management Sciences</option>
+              <option>Pharmacy</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ef-department">Department *</label>
+            <input type="text" id="ef-department" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ef-level">Level</label>
+              <select id="ef-level">
+                <option>100</option><option>200</option><option>300</option>
+                <option>400</option><option>500</option><option>600</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ef-status">Status</label>
+              <select id="ef-status">
+                <option>Active</option>
+                <option>Suspended</option>
+                <option>Graduated</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ef-gpa">GPA (0–5)</label>
+              <input type="number" id="ef-gpa" min="0" max="5" step="0.01">
+            </div>
+            <div class="form-group">
+              <label for="ef-enrollmentDate">Enrollment Date</label>
+              <input type="date" id="ef-enrollmentDate">
+            </div>
+          </div>
+
+          <div class="form-section-label">📬 Contact Details</div>
+          <div class="form-group">
+            <label for="ef-email">Email Address *</label>
+            <input type="email" id="ef-email" required>
+          </div>
+          <div class="form-group">
+            <label for="ef-phone">Phone Number</label>
+            <input type="tel" id="ef-phone">
+          </div>
+          <div class="form-group">
+            <label for="ef-address">Hostel / Home Address</label>
+            <textarea id="ef-address" rows="3"></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit" id="ef-submit-btn">💾 Update Student</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Confirm Delete Modal ───────────────────────────────── -->
+  <div class="modal" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
+    <div class="modal-overlay"></div>
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="confirm-body">
+        <div class="confirm-icon">🗑️</div>
+        <h3 id="confirm-dialog-title">Delete Student?</h3>
+        <p>You are about to permanently remove <span class="confirm-name" id="confirm-name"></span> from the system. This action cannot be undone.</p>
+        <div class="confirm-actions">
+          <button class="btn-cancel" id="confirm-cancel-btn">Cancel</button>
+          <button class="btn-danger" id="confirm-delete-btn">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Scripts ────────────────────────────────────────────── -->
+  <script src="./js/storage.js"></script>
+  <script src="./js/crud.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/sw-register.js"></script>
+  <script src="./js/app.js"></script>
+
+</body>
+</html>
